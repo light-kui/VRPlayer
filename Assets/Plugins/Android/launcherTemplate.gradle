@@ -1,0 +1,201 @@
+apply plugin: 'com.android.application'
+
+dependencies {
+    implementation project(':unityLibrary')
+    }
+
+android {
+    namespace "**NAMESPACE**"
+    ndkPath "**NDKPATH**"
+
+    compileSdkVersion **APIVERSION**
+    buildToolsVersion '**BUILDTOOLS**'
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    defaultConfig {
+        minSdkVersion **MINSDKVERSION**
+        targetSdkVersion **TARGETSDKVERSION**
+        applicationId '**APPLICATIONID**'
+        ndk {
+            abiFilters **ABIFILTERS**
+        }
+        versionCode **VERSIONCODE**
+        versionName '**VERSIONNAME**'
+    }
+
+    aaptOptions {
+        noCompress = **BUILTIN_NOCOMPRESS** + unityStreamingAssets.tokenize(', ')
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }**SIGN**
+
+    lintOptions {
+        abortOnError false
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled **MINIFY_DEBUG**
+            proguardFiles getDefaultProguardFile('proguard-android.txt')**SIGNCONFIG**
+            jniDebuggable true
+        }
+        release {
+            minifyEnabled **MINIFY_RELEASE**
+            proguardFiles getDefaultProguardFile('proguard-android.txt')**SIGNCONFIG**
+        }
+    }**PACKAGING_OPTIONS****PLAY_ASSET_PACKS****SPLITS**
+**BUILT_APK_LOCATION**
+    bundle {
+        language {
+            enableSplit = false
+        }
+        density {
+            enableSplit = false
+        }
+        abi {
+            enableSplit = true
+        }
+    }
+}**SPLITS_VERSION_CODE****LAUNCHER_SOURCE_BUILD_SETUP**
+
+import com.android.build.api.transform.*
+import com.android.build.gradle.internal.pipeline.TransformManager
+import org.apache.commons.io.FileUtils
+import org.objectweb.asm.*
+import java.util.jar.*
+
+class QiyuSurfaceHolderInjectTransform extends Transform {
+    @Override
+    String getName() { return "QiyuSurfaceHolderInject" }
+
+    @Override
+    Set<QualifiedContent.ContentType> getInputTypes() { return TransformManager.CONTENT_CLASS }
+
+    @Override
+    Set<? super QualifiedContent.Scope> getScopes() { return TransformManager.SCOPE_FULL_PROJECT }
+
+    @Override
+    boolean isIncremental() { return false }
+
+    @Override
+    void transform(TransformInvocation invocation) throws TransformException, InterruptedException, IOException {
+        invocation.outputProvider.deleteAll()
+        invocation.inputs.each { TransformInput input ->
+            input.directoryInputs.each { DirectoryInput dirInput ->
+                File dest = invocation.outputProvider.getContentLocation(
+                        dirInput.name, dirInput.contentTypes, dirInput.scopes, Format.DIRECTORY)
+                dirInput.file.eachFileRecurse { File file ->
+                    if (file.name.endsWith(".class")) {
+                        byte[] modified = processClass(file.bytes)
+                        if (modified != null) {
+                            file.bytes = modified
+                        }
+                    }
+                }
+                FileUtils.copyDirectory(dirInput.file, dest)
+            }
+
+            input.jarInputs.each { JarInput jarInput ->
+                File dest = invocation.outputProvider.getContentLocation(
+                        jarInput.name, jarInput.contentTypes, jarInput.scopes, Format.JAR)
+                JarFile jarFile = new JarFile(jarInput.file)
+                JarOutputStream jos = new JarOutputStream(new FileOutputStream(dest))
+                jarFile.entries().each { JarEntry entry ->
+                    jos.putNextEntry(new JarEntry(entry.name))
+                    InputStream is = jarFile.getInputStream(entry)
+                    byte[] bytes = is.bytes
+                    if (entry.name.startsWith("com/unity3d/player/") && entry.name.endsWith(".class")) {
+                        byte[] modified = processClass(bytes)
+                        if (modified != null) {
+                            bytes = modified
+                        }
+                    }
+                    jos.write(bytes)
+                    jos.closeEntry()
+                    is.close()
+                }
+                jos.close()
+                jarFile.close()
+            }
+        }
+    }
+
+    static byte[] processClass(byte[] classBytes) {
+        ClassReader cr = new ClassReader(classBytes)
+        String className = cr.className
+        String superName = cr.superName
+
+        // 精准匹配：com/unity3d/player/ 下继承自 FrameLayout 的渲染容器类（如 i0）
+        if (!className.startsWith("com/unity3d/player/") || superName != "android/widget/FrameLayout") {
+            return null
+        }
+
+        String innerViewFieldName = null
+        String innerViewFieldDesc = null
+        boolean hasUnityPlayerField = false
+        boolean alreadyHasGetHolder = false
+
+        cr.accept(new ClassVisitor(Opcodes.ASM7) {
+            @Override
+            FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
+                if (descriptor == "Lcom/unity3d/player/UnityPlayer;") {
+                    hasUnityPlayerField = true
+                } else if (descriptor.startsWith("Lcom/unity3d/player/") && descriptor.endsWith(";") && innerViewFieldName == null) {
+                    innerViewFieldName = name
+                    innerViewFieldDesc = descriptor
+                }
+                return super.visitField(access, name, descriptor, signature, value)
+            }
+
+            @Override
+            MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if (name == "getHolder" && descriptor == "()Landroid/view/SurfaceHolder;") {
+                    alreadyHasGetHolder = true
+                }
+                return super.visitMethod(access, name, descriptor, signature, exceptions)
+            }
+        }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG)
+
+        if (!hasUnityPlayerField || innerViewFieldName == null || alreadyHasGetHolder) {
+            return null
+        }
+
+        println("[QiyuASMFix] Injecting getHolder() into ${className} -> delegating to field '${innerViewFieldName}' (${innerViewFieldDesc})")
+
+        ClassWriter cw = new ClassWriter(cr, ClassWriter.COMPUTE_MAXS | ClassWriter.COMPUTE_FRAMES)
+        cr.accept(new ClassVisitor(Opcodes.ASM7, cw) {
+            @Override
+            void visitEnd() {
+                MethodVisitor mv = cv.visitMethod(
+                        Opcodes.ACC_PUBLIC,
+                        "getHolder",
+                        "()Landroid/view/SurfaceHolder;",
+                        null,
+                        null
+                )
+                mv.visitCode()
+                Label notNullLabel = new Label()
+                mv.visitVarInsn(Opcodes.ALOAD, 0)
+                mv.visitFieldInsn(Opcodes.GETFIELD, className, innerViewFieldName, innerViewFieldDesc)
+                mv.visitJumpInsn(Opcodes.IFNONNULL, notNullLabel)
+                mv.visitInsn(Opcodes.ACONST_NULL)
+                mv.visitInsn(Opcodes.ARETURN)
+                mv.visitLabel(notNullLabel)
+                mv.visitVarInsn(Opcodes.ALOAD, 0)
+                mv.visitFieldInsn(Opcodes.GETFIELD, className, innerViewFieldName, innerViewFieldDesc)
+                mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "android/view/SurfaceView", "getHolder", "()Landroid/view/SurfaceHolder;", false)
+                mv.visitInsn(Opcodes.ARETURN)
+                mv.visitMaxs(1, 1)
+                mv.visitEnd()
+                super.visitEnd()
+            }
+        }, 0)
+
+        return cw.toByteArray()
+    }
+}
+
+android.registerTransform(new QiyuSurfaceHolderInjectTransform())

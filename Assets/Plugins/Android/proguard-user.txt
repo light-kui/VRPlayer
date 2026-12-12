@@ -1,0 +1,7 @@
+-keep class com.light.vrplayer.** { *; }
+-keep class com.qiyi.** { *; }
+-keep class com.iqiyi.** { *; }
+-keep class com.svr.** { *; }
+-keep class com.unity3d.player.** { *; }
+-dontwarn com.qiyi.**
+-dontwarn com.svr.**
