@@ -50,12 +50,13 @@
   <ItemGroup>
     <Compile Include="Assets\Scripts\Android\RenderingPlugin.cs" />
     <Compile Include="Assets\Scripts\Android\AndroidUnityMessage.cs" />
+    <Compile Include="Assets\Scripts\MaterialToggleController.cs" />
     <Compile Include="Assets\Scripts\PlayerControl.cs" />
     <Compile Include="Assets\Scripts\HighResSphereGenerator.cs" />
     <Compile Include="Assets\Scripts\Android\ExoPlayerAndroid.cs" />
     <Compile Include="Assets\Scripts\VRScreenController.cs" />
-    <Compile Include="Assets\Scripts\AutoInputModuleSwitcher.cs" />
     <Compile Include="Assets\Scripts\SliderDragHandler.cs" />
+    <Compile Include="Assets\Scripts\MaterialFloatStepper.cs" />
     <Compile Include="Assets\Scripts\ControllerAutoVisibility.cs" />
     <Compile Include="Assets\Scripts\ScreenClickTrigger.cs" />
   </ItemGroup>

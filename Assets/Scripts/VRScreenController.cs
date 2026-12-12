@@ -12,16 +12,21 @@ public class VRScreenController : MonoBehaviour
 {
     public enum PlayMode
     {
-        Flat_2D,          // 巨幕 2D
-        Flat_3D_SBS,      // 巨幕 左右 3D
-        Flat_3D_TB,       // 巨幕 上下 3D
-        VR180_3D_SBS,     // 180° 左右 3D
-        VR180_3D_TB,      // 180° 上下 3D
-        VR360_2D,         // 360° 全景 2D
-        VR360_3D_SBS,     // 360° 左右 3D
-        VR360_3D_TB,      // 360° 上下 3D
-        VR360_2D_EAC,     // 360° EAC 2D
-        VR360_3D_EAC_SBS  // 360° EAC 左右 3D
+        Flat_2D,         // 巨幕 2D
+        Flat_3D_LR,      // 巨幕 左右 3D
+        Flat_3D_TB,      // 巨幕 上下 3D
+        VR180_2D,        // 180°2D
+        VR180_3D_LR,     // 180°左右 3D
+        VR180_3D_TB,     // 180°上下 3D
+        VR360_2D,        // 360°2D
+        VR360_3D_LR,     // 360°左右 3D
+        VR360_3D_TB,     // 360°上下 3D
+        VR360_EAC_2D,    // 360°EAC 2D
+        VR360_EAC_3D_LR, // 360°EAC 左右 3D
+        VR360_EAC_3D_TB, // 360°EAC 上下 3D
+        FishEye_2D,      // 鱼眼 2D
+        FishEye_3D_LR,   // 鱼眼 左右 3D
+        FishEye_3D_TB    // 鱼眼 上下 3D
     }
 
     [System.Serializable]
@@ -57,18 +62,21 @@ public class VRScreenController : MonoBehaviour
     public Button playlistToggleBtn;
 
     [Header("模式设置面板")]
-    public Button settingToggleBtn;
-    public GameObject settingPanelObj;
     public Button btnFlat2D;
-    public Button btnFlat3D_SBS;
+    public Button btnFlat3D_LR;
     public Button btnFlat3D_TB;
-    public Button btnVR180_SBS;
-    public Button btnVR180_TB;
+    public Button btnVR180_2D;
+    public Button btnVR180_3D_LR;
+    public Button btnVR180_3D_TB;
     public Button btnVR360_2D;
-    public Button btnVR360_SBS;
-    public Button btnVR360_TB;
-    public Button btnVR360_EAC;
-    public Button btnVR360_EAC_SBS;
+    public Button btnVR360_3D_LR;
+    public Button btnVR360_3D_TB;
+    public Button btnVR360_EAC_2D;
+    public Button btnVR360_EAC_3D_LR;
+    public Button btnVR360_EAC_3D_TB;
+    public Button btnFishEye_2D;
+    public Button btnFishEye_3D_LR;
+    public Button btnFishEye_3D_TB;
 
     [Header("列表与按钮高亮颜色")]
     public Color normalItemColor = new Color(0.15f, 0.18f, 0.25f, 1.0f);
@@ -153,7 +161,6 @@ public class VRScreenController : MonoBehaviour
         _currentZoom = 1.0f;
 
         if (playlistPanelObj != null) playlistPanelObj.SetActive(false);
-        if (settingPanelObj != null) settingPanelObj.SetActive(false);
 
         SetPlayMode(PlayMode.Flat_2D);
 
@@ -433,34 +440,25 @@ public class VRScreenController : MonoBehaviour
                         ReqNetPlaylist();
                     }
                     playlistPanelObj.SetActive(nextState);
-                    if (nextState && settingPanelObj != null) settingPanelObj.SetActive(false);
                 }
             });
         }
 
-        if (settingToggleBtn != null)
-        {
-            settingToggleBtn.onClick.AddListener(() =>
-            {
-                if (settingPanelObj != null)
-                {
-                    bool nextState = !settingPanelObj.activeSelf;
-                    settingPanelObj.SetActive(nextState);
-                    if (nextState && playlistPanelObj != null) playlistPanelObj.SetActive(false);
-                }
-            });
-        }
-
-        if (btnFlat2D != null) btnFlat2D.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.Flat_2D));
-        if (btnFlat3D_SBS != null) btnFlat3D_SBS.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.Flat_3D_SBS));
-        if (btnFlat3D_TB != null) btnFlat3D_TB.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.Flat_3D_TB));
-        if (btnVR180_SBS != null) btnVR180_SBS.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.VR180_3D_SBS));
-        if (btnVR180_TB != null) btnVR180_TB.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.VR180_3D_TB));
-        if (btnVR360_2D != null) btnVR360_2D.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.VR360_2D));
-        if (btnVR360_SBS != null) btnVR360_SBS.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.VR360_3D_SBS));
-        if (btnVR360_TB != null) btnVR360_TB.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.VR360_3D_TB));
-        if (btnVR360_EAC != null) btnVR360_EAC.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.VR360_2D_EAC));
-        if (btnVR360_EAC_SBS != null) btnVR360_EAC_SBS.onClick.AddListener(() => SelectModeAndClosePanel(PlayMode.VR360_3D_EAC_SBS));
+        if (btnFlat2D != null) btnFlat2D.onClick.AddListener(() => SetPlayMode(PlayMode.Flat_2D));
+        if (btnFlat3D_LR != null) btnFlat3D_LR.onClick.AddListener(() => SetPlayMode(PlayMode.Flat_3D_LR));
+        if (btnFlat3D_TB != null) btnFlat3D_TB.onClick.AddListener(() => SetPlayMode(PlayMode.Flat_3D_TB));
+        if (btnVR180_2D != null) btnVR180_2D.onClick.AddListener(() => SetPlayMode(PlayMode.VR180_2D));
+        if (btnVR180_3D_LR != null) btnVR180_3D_LR.onClick.AddListener(() => SetPlayMode(PlayMode.VR180_3D_LR));
+        if (btnVR180_3D_TB != null) btnVR180_3D_TB.onClick.AddListener(() => SetPlayMode(PlayMode.VR180_3D_TB));
+        if (btnVR360_2D != null) btnVR360_2D.onClick.AddListener(() => SetPlayMode(PlayMode.VR360_2D));
+        if (btnVR360_3D_LR != null) btnVR360_3D_LR.onClick.AddListener(() => SetPlayMode(PlayMode.VR360_3D_LR));
+        if (btnVR360_3D_TB != null) btnVR360_3D_TB.onClick.AddListener(() => SetPlayMode(PlayMode.VR360_3D_TB));
+        if (btnVR360_EAC_2D != null) btnVR360_EAC_2D.onClick.AddListener(() => SetPlayMode(PlayMode.VR360_EAC_2D));
+        if (btnVR360_EAC_3D_LR != null) btnVR360_EAC_3D_LR.onClick.AddListener(() => SetPlayMode(PlayMode.VR360_EAC_3D_LR));
+        if (btnVR360_EAC_3D_TB != null) btnVR360_EAC_3D_TB.onClick.AddListener(() => SetPlayMode(PlayMode.VR360_EAC_3D_TB));
+        if (btnFishEye_2D != null) btnFishEye_2D.onClick.AddListener(() => SetPlayMode(PlayMode.FishEye_2D));
+        if (btnFishEye_3D_LR != null) btnFishEye_3D_LR.onClick.AddListener(() => SetPlayMode(PlayMode.FishEye_3D_LR));
+        if (btnFishEye_3D_TB != null) btnFishEye_3D_TB.onClick.AddListener(() => SetPlayMode(PlayMode.FishEye_3D_TB));
 
         if (decreaseBtn != null)
             decreaseBtn.onClick.AddListener(() => AdjustDistanceOrZoom(_currentMode , -1));
@@ -542,7 +540,7 @@ public class VRScreenController : MonoBehaviour
         if (screen2DObj == null || videoWidth <= 0 || videoHeight <= 0) return;
 
         float videoAspect = (float)videoWidth / videoHeight;
-        if (mode == PlayMode.Flat_3D_SBS && videoAspect > 2.6f)
+        if (mode == PlayMode.Flat_3D_LR && videoAspect > 2.6f)
         {
             videoAspect *= 0.5f;
         }
@@ -567,15 +565,9 @@ public class VRScreenController : MonoBehaviour
         screen2DObj.transform.localScale = new Vector3(targetWidth, targetHeight, 1f);
     }
 
-    private void SelectModeAndClosePanel(PlayMode mode)
-    {
-        SetPlayMode(mode);
-        if (settingPanelObj != null) settingPanelObj.SetActive(false);
-    }
-
     public void SetPlayMode(PlayMode mode)
     {
-        bool isFlatScreen = (mode == PlayMode.Flat_2D || mode == PlayMode.Flat_3D_SBS || mode == PlayMode.Flat_3D_TB);
+        bool isFlatScreen = (mode == PlayMode.Flat_2D || mode == PlayMode.Flat_3D_LR || mode == PlayMode.Flat_3D_TB);
         if (isFlatScreen)
         {
             if (screen2DObj != null) screen2DObj.SetActive(true);
@@ -589,7 +581,7 @@ public class VRScreenController : MonoBehaviour
                     case PlayMode.Flat_2D:
                         screenMat2D.SetFloat("_StereoMode", 0f);
                         break;
-                    case PlayMode.Flat_3D_SBS:
+                    case PlayMode.Flat_3D_LR:
                         screenMat2D.SetFloat("_StereoMode", 1f);
                         break;
                     case PlayMode.Flat_3D_TB:
@@ -609,7 +601,7 @@ public class VRScreenController : MonoBehaviour
                 screenMat180.SetFloat("_IsFlatScreen", 0.0f);
                 switch (mode)
                 {
-                    case PlayMode.VR180_3D_SBS:
+                    case PlayMode.VR180_3D_LR:
                         screenMat180.SetFloat("_ProjectionType", 0f);
                         screenMat180.SetFloat("_ViewAngle", 0f);
                         screenMat180.SetFloat("_StereoMode", 1f);
@@ -624,7 +616,7 @@ public class VRScreenController : MonoBehaviour
                         screenMat180.SetFloat("_ViewAngle", 1f);
                         screenMat180.SetFloat("_StereoMode", 0f);
                         break;
-                    case PlayMode.VR360_3D_SBS:
+                    case PlayMode.VR360_3D_LR:
                         screenMat180.SetFloat("_ProjectionType", 0f);
                         screenMat180.SetFloat("_ViewAngle", 1f);
                         screenMat180.SetFloat("_StereoMode", 1f);
@@ -634,12 +626,12 @@ public class VRScreenController : MonoBehaviour
                         screenMat180.SetFloat("_ViewAngle", 1f);
                         screenMat180.SetFloat("_StereoMode", 2f);
                         break;
-                    case PlayMode.VR360_2D_EAC:
+                    case PlayMode.VR360_EAC_2D:
                         screenMat180.SetFloat("_ProjectionType", 1f);
                         screenMat180.SetFloat("_ViewAngle", 1f);
                         screenMat180.SetFloat("_StereoMode", 0f);
                         break;
-                    case PlayMode.VR360_3D_EAC_SBS:
+                    case PlayMode.VR360_EAC_3D_LR:
                         screenMat180.SetFloat("_ProjectionType", 2f);
                         screenMat180.SetFloat("_ViewAngle", 1f);
                         screenMat180.SetFloat("_StereoMode", 1f);
@@ -663,32 +655,47 @@ public class VRScreenController : MonoBehaviour
             case PlayMode.Flat_2D:
                 button = btnFlat2D;
                 break;
-            case PlayMode.Flat_3D_SBS:
-                button = btnFlat3D_SBS;
+            case PlayMode.Flat_3D_LR:
+                button = btnFlat3D_LR;
                 break;
             case PlayMode.Flat_3D_TB:
                 button = btnFlat3D_TB;
                 break;
-            case PlayMode.VR180_3D_SBS:
-                button = btnVR180_SBS;
+            case PlayMode.VR180_2D:
+                button = btnVR180_2D;
+                break;
+            case PlayMode.VR180_3D_LR:
+                button = btnVR180_3D_LR;
                 break;
             case PlayMode.VR180_3D_TB:
-                button = btnVR180_TB;
+                button = btnVR180_3D_TB;
                 break;
             case PlayMode.VR360_2D:
                 button = btnVR360_2D;
                 break;
-            case PlayMode.VR360_3D_SBS:
-                button = btnVR360_SBS;
+            case PlayMode.VR360_3D_LR:
+                button = btnVR360_3D_LR;
                 break;
             case PlayMode.VR360_3D_TB:
-                button = btnVR360_TB;
+                button = btnVR360_3D_TB;
                 break;
-            case PlayMode.VR360_2D_EAC:
-                button = btnVR360_EAC;
+            case PlayMode.VR360_EAC_2D:
+                button = btnVR360_EAC_2D;
                 break;
-            case PlayMode.VR360_3D_EAC_SBS:
-                button = btnVR360_EAC_SBS;
+            case PlayMode.VR360_EAC_3D_LR:
+                button = btnVR360_EAC_3D_LR;
+                break;
+            case PlayMode.VR360_EAC_3D_TB:
+                button = btnVR360_EAC_3D_TB;
+                break;
+            case PlayMode.FishEye_2D:
+                button = btnFishEye_2D;
+                break;
+            case PlayMode.FishEye_3D_LR:
+                button = btnFishEye_3D_LR;
+                break;
+            case PlayMode.FishEye_3D_TB:
+                button = btnFishEye_3D_TB;
                 break;
         }
 
@@ -726,7 +733,6 @@ public class VRScreenController : MonoBehaviour
         {
             forceMonoVal = 0.0f;
             if (playlistPanelObj != null) playlistPanelObj.SetActive(false);
-            if (settingPanelObj != null) settingPanelObj.SetActive(false);
         }
         if (screenMat2D != null) screenMat2D.SetFloat("_ForceMono", forceMonoVal);
         if (screenMat180 != null) screenMat180.SetFloat("_ForceMono", forceMonoVal);
@@ -740,7 +746,7 @@ public class VRScreenController : MonoBehaviour
 
     public void AdjustDistanceOrZoom(PlayMode mode, int direction)
     {
-        if ((mode == PlayMode.Flat_2D || mode == PlayMode.Flat_3D_SBS || mode == PlayMode.Flat_3D_TB))
+        if ((mode == PlayMode.Flat_2D || mode == PlayMode.Flat_3D_LR || mode == PlayMode.Flat_3D_TB))
         {
             _currentDistance = Mathf.Clamp(_currentDistance + direction * distanceStep, minDistance, maxDistance);
             _currentDistance = Mathf.Round(_currentDistance * 100f) / 100f;
@@ -748,7 +754,7 @@ public class VRScreenController : MonoBehaviour
         else
         {
             float minZoom = 1.00f;
-            if (mode == PlayMode.VR180_3D_SBS || mode == PlayMode.VR180_3D_TB)
+            if (mode == PlayMode.VR180_3D_LR || mode == PlayMode.VR180_3D_TB)
             {
                 minZoom = 0.50f;
             }
@@ -761,7 +767,7 @@ public class VRScreenController : MonoBehaviour
 
     private void ApplyDistanceOrZoom(PlayMode mode)
     {
-        if (mode == PlayMode.Flat_2D || mode == PlayMode.Flat_3D_SBS || mode == PlayMode.Flat_3D_TB)
+        if (mode == PlayMode.Flat_2D || mode == PlayMode.Flat_3D_LR || mode == PlayMode.Flat_3D_TB)
         {
             if (screen2DObj != null)
             {
@@ -770,12 +776,12 @@ public class VRScreenController : MonoBehaviour
                 screen2DObj.transform.position = pos;
             }
             if (distanceText != null)
-                distanceText.text = $"距离: {_currentDistance:F1}m";
+                distanceText.text = $"{_currentDistance:F1}m";
         }
         else
         {
             // 若从 180° (如 0.75x) 切到 360° 模式，自动保底拉回 1.00x 防止脑后裂开黑边
-            if (mode != PlayMode.VR180_3D_SBS && mode != PlayMode.VR180_3D_TB && _currentZoom < 1.00f)
+            if (mode != PlayMode.VR180_3D_LR && mode != PlayMode.VR180_3D_TB && _currentZoom < 1.00f)
             {
                 _currentZoom = 1.00f;
             }
@@ -785,7 +791,7 @@ public class VRScreenController : MonoBehaviour
                 screenMat180.SetFloat("_Zoom", _currentZoom);
             }
             if (distanceText != null)
-                distanceText.text = $"缩放: {_currentZoom:F2}x";
+                distanceText.text = $"{_currentZoom:F2}x";
         }
     }
 
