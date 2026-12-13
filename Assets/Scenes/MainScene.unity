@@ -3584,7 +3584,7 @@ GameObject:
   - component: {fileID: 591972424}
   - component: {fileID: 591972423}
   - component: {fileID: 591972422}
-  - component: {fileID: 591972421}
+  - component: {fileID: 591972425}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -3592,24 +3592,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &591972421
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 591972420}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5a2a9c34df4095f47b9ca8f975175f5b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Device: 0
-  m_PoseSource: 2
-  m_PoseProviderComponent: {fileID: 0}
-  m_TrackingType: 0
-  m_UpdateType: 0
-  m_UseRelativeTransform: 0
 --- !u!81 &591972422
 AudioListener:
   m_ObjectHideFlags: 0
@@ -3684,6 +3666,78 @@ Transform:
   m_Children: []
   m_Father: {fileID: 233576035}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &591972425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591972420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2fadf230d1919748a9aa21d40f74619, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_TrackingType: 0
+  m_UpdateType: 0
+  m_IgnoreTrackingState: 0
+  m_PositionInput:
+    m_UseReference: 1
+    m_Action:
+      m_Name: Position
+      m_Type: 0
+      m_ExpectedControlType: Vector3
+      m_Id: ee83c074-c0c4-4533-9bbd-1e84fadb61b0
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: -2724690232851849287, guid: 43dbda3f88d024c49ae85977165d737a,
+      type: 3}
+  m_RotationInput:
+    m_UseReference: 1
+    m_Action:
+      m_Name: Rotation
+      m_Type: 0
+      m_ExpectedControlType: Quaternion
+      m_Id: 0a38b296-36be-4c1f-bb45-4ac8b058f03b
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: -6243776171500593467, guid: 43dbda3f88d024c49ae85977165d737a,
+      type: 3}
+  m_TrackingStateInput:
+    m_UseReference: 1
+    m_Action:
+      m_Name: Tracking State
+      m_Type: 0
+      m_ExpectedControlType: Integer
+      m_Id: 6c07224a-59a6-47cd-b703-cb114d3a8311
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: -4452362761413305472, guid: 43dbda3f88d024c49ae85977165d737a,
+      type: 3}
+  m_PositionAction:
+    m_Name: 
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 2691993f-7b6a-4e32-9045-6bb6ee10656a
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+  m_RotationAction:
+    m_Name: 
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: d11c4074-5461-4378-b12e-aae0ead98e24
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
 --- !u!1 &601290585
 GameObject:
   m_ObjectHideFlags: 0
@@ -3944,7 +3998,7 @@ MonoBehaviour:
   decButton: {fileID: 1178759112}
   addButton: {fileID: 1733224860}
   valueText: {fileID: 2030760110}
-  displayFormat: F2
+  displayFormat: F3
 --- !u!1 &638282491
 GameObject:
   m_ObjectHideFlags: 0
@@ -9172,7 +9226,7 @@ GameObject:
   - component: {fileID: 1522720598}
   - component: {fileID: 1522720602}
   m_Layer: 5
-  m_Name: ControlPanel2D
+  m_Name: ControlPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9268,7 +9322,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 15, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0.5}
   m_SizeDelta: {x: 1200, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1522720602
@@ -9373,7 +9427,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1645605305}
   m_Direction: 0
   m_Value: 1
-  m_Size: 1
+  m_Size: 0.99999994
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -10040,7 +10094,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2125430443}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.000000059604645, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
@@ -10143,7 +10197,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 5fbf613ce249eca4495046187e02f384, type: 2}
+  - {fileID: 2100000, guid: 1e00e174d7d9c4a48b9f660d814d33af, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11089,13 +11143,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3e60c22acb848642b1c43e462f6a3cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  screen2DObj: {fileID: 2088752381}
-  screenMat2D: {fileID: 2100000, guid: 0d87e006a740ee74ab78cf762f072957, type: 2}
-  screen180Obj: {fileID: 1790510366}
-  screenMat180: {fileID: 2100000, guid: 16fa094b873d5a647a554049fa1b71e7, type: 2}
-  maxScreenWidth2D: 8
-  maxScreenHeight2D: 4.5
-  defaultDistance: 6
   controlPanelObj: {fileID: 1522720597}
   currentTitleText: {fileID: 404034539}
   playlistPanelObj: {fileID: 2106670316}
@@ -11103,21 +11150,6 @@ MonoBehaviour:
   videoItemPrefab: {fileID: 6389417424407799048, guid: 83dfcb33cee693c4cadad0cb93d01247,
     type: 3}
   playlistToggleBtn: {fileID: 1266466397}
-  btnFlat2D: {fileID: 1939217174}
-  btnFlat3D_LR: {fileID: 1148349145}
-  btnFlat3D_TB: {fileID: 937555288}
-  btnVR180_2D: {fileID: 665759470}
-  btnVR180_3D_LR: {fileID: 1240291928}
-  btnVR180_3D_TB: {fileID: 2127376577}
-  btnVR360_2D: {fileID: 1169535463}
-  btnVR360_3D_LR: {fileID: 1127855847}
-  btnVR360_3D_TB: {fileID: 985942129}
-  btnVR360_EAC_2D: {fileID: 1121179090}
-  btnVR360_EAC_3D_LR: {fileID: 1506272595}
-  btnVR360_EAC_3D_TB: {fileID: 6601761}
-  btnFishEye_2D: {fileID: 1451479008}
-  btnFishEye_3D_LR: {fileID: 1714212733}
-  btnFishEye_3D_TB: {fileID: 1778143350}
   normalItemColor: {r: 0.15, g: 0.18, b: 0.25, a: 1}
   highlightItemColor: {r: 0, g: 0.55, b: 0.95, a: 1}
   playPauseBtn: {fileID: 74881345}
@@ -11129,16 +11161,9 @@ MonoBehaviour:
   progressSlider: {fileID: 202997488}
   progressDragHandler: {fileID: 202997489}
   timeText: {fileID: 571862187}
-  decreaseBtn: {fileID: 796496153}
-  increaseBtn: {fileID: 2083373347}
-  distanceText: {fileID: 211887371}
-  distanceStep: 0.5
-  minDistance: 3
-  maxDistance: 15
-  zoomStep: 0.05
-  maxZoom: 1.5
   playlistApiUrl: http://192.168.2.100:8080/api/playlist
   playerControl: {fileID: 1763437881}
+  modeControl: {fileID: 1920333711}
   vrCamera: {fileID: 591972424}
   screenRoot: {fileID: 181109920}
 --- !u!114 &1763437880
@@ -12017,6 +12042,7 @@ GameObject:
   - component: {fileID: 1920333707}
   - component: {fileID: 1920333709}
   - component: {fileID: 1920333710}
+  - component: {fileID: 1920333711}
   m_Layer: 5
   m_Name: ModePanel
   m_TagString: Untagged
@@ -12083,6 +12109,57 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1920333711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920333706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c1f24c518493f242a1cb0b89fa051d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  screen2DObj: {fileID: 2088752381}
+  screenMat2D: {fileID: 2100000, guid: 0d87e006a740ee74ab78cf762f072957, type: 2}
+  screen180Obj: {fileID: 1790510366}
+  screenMat180: {fileID: 2100000, guid: 16fa094b873d5a647a554049fa1b71e7, type: 2}
+  maxScreenWidth2D: 32
+  maxScreenHeight2D: 18
+  defaultDistance: 20
+  btnFlat2D: {fileID: 1939217174}
+  btnFlat3D_LR: {fileID: 1148349145}
+  btnFlat3D_TB: {fileID: 937555288}
+  btnVR180_2D: {fileID: 665759470}
+  btnVR180_3D_LR: {fileID: 1240291928}
+  btnVR180_3D_TB: {fileID: 2127376577}
+  btnVR360_2D: {fileID: 1169535463}
+  btnVR360_3D_LR: {fileID: 1127855847}
+  btnVR360_3D_TB: {fileID: 985942129}
+  btnVR360_EAC_2D: {fileID: 1121179090}
+  btnVR360_EAC_3D_LR: {fileID: 1506272595}
+  btnVR360_EAC_3D_TB: {fileID: 6601761}
+  btnFishEye_2D: {fileID: 1451479008}
+  btnFishEye_3D_LR: {fileID: 1714212733}
+  btnFishEye_3D_TB: {fileID: 1778143350}
+  leftEyeOnly: {fileID: 1937737168}
+  defLeftEyeOnly: 0
+  normalItemColor: {r: 0.15, g: 0.18, b: 0.25, a: 1}
+  highlightItemColor: {r: 0, g: 0.55, b: 0.95, a: 1}
+  decreaseBtn: {fileID: 796496153}
+  increaseBtn: {fileID: 2083373347}
+  distanceText: {fileID: 211887371}
+  distanceStep: 1
+  minDistance: 10
+  maxDistance: 30
+  zoomStep: 0.1
+  minZoom: 0.75
+  maxZoom: 2
+  stereoCompensationFactor: 0.01
+  stereoCompensation: {fileID: 625067197}
+  sphereRadius: 50
+  playerControl: {fileID: 1763437881}
 --- !u!1 &1925471886
 GameObject:
   m_ObjectHideFlags: 0
@@ -12570,7 +12647,6 @@ GameObject:
   - component: {fileID: 1937737167}
   - component: {fileID: 1937737168}
   - component: {fileID: 1937737169}
-  - component: {fileID: 1937737170}
   m_Layer: 5
   m_Name: LeftEyeOnly
   m_TagString: Untagged
@@ -12673,23 +12749,6 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!114 &1937737170
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1937737166}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 499c323edb58904448186e0a53f5b04c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  targetMaterials:
-  - {fileID: 2100000, guid: 0d87e006a740ee74ab78cf762f072957, type: 2}
-  - {fileID: 2100000, guid: 16fa094b873d5a647a554049fa1b71e7, type: 2}
-  propertyName: _ForceMono
-  defaultState: 0
 --- !u!1 &1939217172
 GameObject:
   m_ObjectHideFlags: 0
@@ -12900,6 +12959,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1949813093}
   - component: {fileID: 1949813094}
+  - component: {fileID: 1949813095}
   m_Layer: 0
   m_Name: XR Origin (XR Rig)
   m_TagString: Untagged
@@ -12940,6 +13000,20 @@ MonoBehaviour:
   m_CameraFloorOffsetObject: {fileID: 233576034}
   m_RequestedTrackingOriginMode: 2
   m_CameraYOffset: 1.1176
+--- !u!114 &1949813095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1949813091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 017c5e3933235514c9520e1dace2a4b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_ActionAssets:
+  - {fileID: -944628639613478452, guid: 43dbda3f88d024c49ae85977165d737a, type: 3}
 --- !u!1 &1961724420
 GameObject:
   m_ObjectHideFlags: 0
@@ -13831,8 +13905,8 @@ Transform:
   m_GameObject: {fileID: 2088752381}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.5, z: 6}
-  m_LocalScale: {x: 8, y: 4.5, z: 1}
+  m_LocalPosition: {x: 0, y: 2, z: 20}
+  m_LocalScale: {x: 32, y: 18, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 181109920}
@@ -14008,7 +14082,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -40, y: 280}
+  m_AnchoredPosition: {x: 200, y: 280}
   m_SizeDelta: {x: 400, y: 800}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2106670318

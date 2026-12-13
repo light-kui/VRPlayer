@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [RequireComponent(typeof(MeshFilter))]
 public class HighResSphereGenerator : MonoBehaviour
@@ -14,8 +14,10 @@ public class HighResSphereGenerator : MonoBehaviour
 
     private void GenerateHighResSphere()
     {
-        Mesh mesh = new Mesh();
-        mesh.name = "HighResVRSphere";
+        Mesh mesh = new Mesh
+        {
+            name = "HighResVRSphere"
+        };
 
         int numVertices = (longitudeSegments + 1) * (latitudeSegments + 1);
         Vector3[] vertices = new Vector3[numVertices];

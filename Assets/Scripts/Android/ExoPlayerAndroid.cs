@@ -56,10 +56,7 @@ public class ExoPlayerAndroid : MonoBehaviour
     {
         try
         {
-            if (s_unityMessage == null)
-            {
-                s_unityMessage = new AndroidUnityMessage(this);
-            }
+            s_unityMessage ??= new AndroidUnityMessage(this);
 
             IntPtr localClass = AndroidJNI.FindClass("com/light/exoplayer/unity/UnityExoPlayer");
             _exoPlayerClass = AndroidJNI.NewGlobalRef(localClass);
@@ -125,6 +122,7 @@ public class ExoPlayerAndroid : MonoBehaviour
 
     public void HandlePlayWhenReadyChanged(int playerId, bool playWhenReady, int reason)
     {
+        _ = reason;
         if (playerId != PlayerId) return;
         IsPlaying = playWhenReady;
         _pendingPlayStateEvent = true;
@@ -160,10 +158,7 @@ public class ExoPlayerAndroid : MonoBehaviour
         if (texId < 0) return;
         _pendingTextureId = -1;
 
-        if (_renderingPlugin == null)
-        {
-            _renderingPlugin = new RenderingPlugin(PlayerId);
-        }
+        _renderingPlugin ??= new RenderingPlugin(PlayerId);
         _renderingPlugin.CreateOesTexture(texId);
         Play();
     }
@@ -226,10 +221,7 @@ public class ExoPlayerAndroid : MonoBehaviour
         CurrentTime = 0.0;
         Duration = 0.0;
 
-        if (_renderingPlugin == null)
-        {
-            _renderingPlugin = new RenderingPlugin(PlayerId);
-        }
+        _renderingPlugin ??= new RenderingPlugin(PlayerId);
 
         if (_exoPlayerClass == IntPtr.Zero || _mtdInitId == IntPtr.Zero) return;
 
@@ -241,10 +233,7 @@ public class ExoPlayerAndroid : MonoBehaviour
         AndroidJNI.CallStaticVoidMethod(_exoPlayerClass, _mtdInitId, initArgs);
         AndroidJNI.DeleteLocalRef(urlJStr);
 
-        if (_updateTextureRoutine == null)
-        {
-            _updateTextureRoutine = StartCoroutine(CallPluginAtEndOfFrames());
-        }
+        _updateTextureRoutine ??= StartCoroutine(CallPluginAtEndOfFrames());
     }
 
     public void Play()

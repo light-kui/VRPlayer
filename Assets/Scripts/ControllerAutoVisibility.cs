@@ -1,7 +1,10 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit;
 
+[RequireComponent(typeof(XRInteractorLineVisual))]
+[RequireComponent(typeof(LineRenderer))]
+[RequireComponent(typeof(XRBaseInteractor))]
 public class ControllerAutoVisibility : MonoBehaviour
 {
     [Header("指定当前脚本所属的手柄 (LeftHand / RightHand)")]

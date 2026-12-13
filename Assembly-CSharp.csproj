@@ -58,6 +58,7 @@
     <Compile Include="Assets\Scripts\SliderDragHandler.cs" />
     <Compile Include="Assets\Scripts\MaterialFloatStepper.cs" />
     <Compile Include="Assets\Scripts\ControllerAutoVisibility.cs" />
+    <Compile Include="Assets\Scripts\ModeControl.cs" />
     <Compile Include="Assets\Scripts\ScreenClickTrigger.cs" />
   </ItemGroup>
   <ItemGroup>

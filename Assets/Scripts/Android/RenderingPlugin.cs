@@ -2,13 +2,13 @@ using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-public class RenderingPlugin 
+public class RenderingPlugin
 {
     [DllImport("RenderingPlugin")]
     private static extern IntPtr GetRenderEventFunc();
 
     private int _textureID = -1; // not used, only record
-    private int _playerId = -1;
+    private readonly int _playerId = -1;
     private Texture2D _oesTex;
 
     public Texture2D OesTex => _oesTex;

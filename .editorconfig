@@ -1,0 +1,39 @@
+# 标记为最顶层配置文件
+root = true
+
+# 所有代码与文本文件全局统一使用 LF（Unix 换行符）与 UTF-8 编码
+[*]
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+# 让 Visual Studio 在遇到混合行尾或 CRLF 时自动将其规范化为 LF
+dotnet_diagnostic.IDE0055.severity = warning
+
+# 保持跨版本 C# 兼容性（兼容 Unity 2019 / 2020 等 C# 7.3 ~ 8.0 环境）
+# 关闭 "可简化 new 表达式" (List<T> list = new(); -> C# 9.0)
+dotnet_diagnostic.IDE0090.severity = none
+
+# 关闭 "使用文件范围的命名空间" (namespace Xxx; -> C# 10.0)
+dotnet_diagnostic.IDE0161.severity = none
+
+# 关闭 "使用模式匹配代替 is/as 判空" (x is not null -> C# 9.0)
+dotnet_diagnostic.IDE0019.severity = none
+dotnet_diagnostic.IDE0020.severity = none
+dotnet_diagnostic.IDE0038.severity = none
+dotnet_diagnostic.IDE0041.severity = none
+
+# 关闭 "使用索引和范围运算符" (arr[^1] / arr[1..3] -> C# 8.0)
+dotnet_diagnostic.IDE0056.severity = none
+dotnet_diagnostic.IDE0057.severity = none
+
+# 关闭 "使用 switch 表达式" (C# 8.0) 与 "局部函数" (C# 7.0) 强推提示
+dotnet_diagnostic.IDE0066.severity = none
+dotnet_diagnostic.IDE0039.severity = none
+
+# 保持显式类型声明，不强制改成 var（提高跨编辑器阅读与迁移可读性）
+csharp_style_var_for_built_in_types = false:none
+csharp_style_var_when_type_is_apparent = false:none
+csharp_style_var_elsewhere = false:none

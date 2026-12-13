@@ -1,4 +1,4 @@
-﻿Shader "Custom/VRVideoDirect2"
+Shader "Custom/VRVideoDirect2"
 {
     Properties
     {
@@ -11,7 +11,7 @@
         [Enum(VR180,0, VR360,1)] _ViewAngle ("View Angle", Float) = 0
         [Enum(ERP_Standard,0, EAC_3x2,1, EAC_2x3_Rotated,2, Fisheye,3)] _ProjectionType ("Projection Type", Float) = 0
         _FisheyeFOV ("Fisheye FOV (Degrees)", Range(120, 240)) = 180.0
-        _Zoom ("Zoom Scale", Range(0.5, 2.0)) = 1.0
+        _Zoom ("Zoom Scale", Range(0.75, 2.0)) = 1.0
         [Toggle] _FlipY ("Flip Y (Android Video Fix)", Float) = 0
         [Toggle] _ForceMono ("Force Mono (Left Eye Only)", Float) = 0
 
@@ -251,6 +251,15 @@
                 if (_IsFlatScreen < 0.5)
                 {
                     float3 dir = normalize(i.localPos);
+                    float zSphere = clamp(_Zoom, 0.5, 3.0);
+                    if (abs(zSphere - 1.0) > 1e-4)
+                    {
+                        float3x3 mvRot = (float3x3)UNITY_MATRIX_MV;
+                        float3 viewRay = mul(mvRot, dir);
+                        viewRay.xy /= zSphere;
+                        dir = normalize(mul(viewRay, mvRot));
+                    }
+
                     if (_ProjectionType > 2.5) {
                         uv = CalcFisheyeCG(dir, _FisheyeFOV);
                         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0)
@@ -271,12 +280,14 @@
                         uv.y = lat / PI + 0.5;
                     }
                 }
-
-                // 2. 中心缩放 (_Zoom)
-                float z = max(_Zoom, 0.1);
-                uv = (uv - 0.5) / z + 0.5;
-                if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0)
-                    return fixed4(0, 0, 0, 1);
+                else
+                {
+                    // 2. 仅针对 2D/3D 平面巨幕执行中心 UV 缩放
+                    float z = max(_Zoom, 0.1);
+                    uv = (uv - 0.5) / z + 0.5;
+                    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0)
+                        return fixed4(0, 0, 0, 1);
+                }
 
                 // 3. 3D 立体控制（支持强制单眼、左右眼互换、水平视差/出屏收敛调节）
                 int eyeIndex = (_ForceMono > 0.5) ? 0 : unity_StereoEyeIndex;
@@ -584,6 +595,15 @@
                 if (_IsFlatScreen < 0.5)
                 {
                     vec3 dir = normalize(v_localPos);
+                    float zSphere = clamp(_Zoom, 0.5, 3.0);
+                    if (abs(zSphere - 1.0) > 1e-4)
+                    {
+                        mat3 mvRot = mat3(gl_ModelViewMatrix);
+                        vec3 viewRay = mvRot * dir;
+                        viewRay.xy /= zSphere;
+                        dir = normalize(viewRay * mvRot);
+                    }
+
                     if (_ProjectionType > 2.5) {
                         uv = CalcFisheye(dir, _FisheyeFOV);
                         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
@@ -609,12 +629,15 @@
                         uv.y = lat / PI + 0.5;
                     }
                 }
-                // 2. 中心缩放 (_Zoom)
-                float z = max(_Zoom, 0.1);
-                uv = (uv - 0.5) / z + 0.5;
-                if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-                    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-                    return;
+                else
+                {
+                    // 2. 仅针对 2D/3D 平面巨幕执行中心 UV 缩放
+                    float z = max(_Zoom, 0.1);
+                    uv = (uv - 0.5) / z + 0.5;
+                    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+                        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+                        return;
+                    }
                 }
                 // 3. 3D 立体控制（支持强制单眼、左右眼互换、水平视差/出屏收敛调节）
                 #if defined(STEREO_MULTIVIEW_ON) || defined(STEREO_INSTANCING_ON)
