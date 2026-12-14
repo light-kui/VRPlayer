@@ -4008,7 +4008,7 @@ MonoBehaviour:
   defaultValue: 0
   minValue: -0.05
   maxValue: 0.05
-  step: 0.01
+  step: 0.005
   decButton: {fileID: 1178759112}
   addButton: {fileID: 1733224860}
   valueText: {fileID: 2030760110}
@@ -11113,6 +11113,7 @@ MonoBehaviour:
   progressDragHandler: {fileID: 202997489}
   timeText: {fileID: 571862187}
   playlistApiUrl: http://192.168.2.100:8080/api/playlist
+  playConfigApiUrl: http://192.168.2.100:8080/api/playlist
   playerControl: {fileID: 1763437881}
   modeControl: {fileID: 1920333711}
   vrCamera: {fileID: 591972424}
@@ -12109,7 +12110,14 @@ MonoBehaviour:
   minZoom: 0.75
   maxZoom: 2
   stereoCompensationFactor: 0.01
-  stereoCompensation: {fileID: 625067197}
+  stereoOffset: {fileID: 625067197}
+  fovPanel: {fileID: 1015275289}
+  hdrFixPanel: {fileID: 125360331}
+  casPanel: {fileID: 194269409}
+  brightnessPanel: {fileID: 696804149}
+  contrastPanel: {fileID: 1961724423}
+  saturationPanel: {fileID: 571433594}
+  shadowBoostPanel: {fileID: 601290588}
   sphereRadius: 50
   playerControl: {fileID: 1763437881}
 --- !u!1 &1925471886

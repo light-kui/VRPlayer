@@ -15,6 +15,7 @@ public class VRScreenController : MonoBehaviour
     {
         public string name;
         public string url;
+        public ModeControl.VideoConfig config;
     }
 
     [System.Serializable]
@@ -50,6 +51,7 @@ public class VRScreenController : MonoBehaviour
 
     [Header("网络流媒体与远程列表配置")]
     public string playlistApiUrl = "http://192.168.2.100:8080/api/playlist";
+    public string playConfigApiUrl = "http://192.168.2.100:8080/api/config?name=";
 
     [Header("统一播放器控制器")]
     public PlayerControl playerControl;
@@ -71,6 +73,13 @@ public class VRScreenController : MonoBehaviour
     private int _curHighLightIndex = -1;
     private bool _isDraggingProgress = false;
     private float _inputCooldown = 0f;
+
+    private float pollIntervalSeconds = 2.0f;
+    private int maxPollAttempts = 30;
+
+    private Coroutine _pollCoroutine;
+    private UnityWebRequest _currentRequest;
+    private string _currentPollingVideoName;
 
     private void Awake()
     {
@@ -250,6 +259,18 @@ public class VRScreenController : MonoBehaviour
         if (index >= _totalObjList.Count) return;
 
         playerControl.PlayUrl(item.url);
+        if (item.config != null && item.config.status == "ready")
+        {
+            modeControl.SetVideoConfig(item.config);
+        }
+        else
+        {
+            if (item.url != null && item.url.StartsWith("http://192.")) // 是本地url
+            {
+                FetchAndApplyConfig(item.name);
+            }
+        }
+
         if (currentTitleText != null)
         {
             currentTitleText.text = item.name;
@@ -494,5 +515,99 @@ public class VRScreenController : MonoBehaviour
     {
         if (vrCamera == null || screenRoot == null) return;
         screenRoot.SetPositionAndRotation(vrCamera.position, vrCamera.rotation);
+    }
+
+    public void StopPollingConfig()
+    {
+        _currentPollingVideoName = null;
+
+        if (_pollCoroutine != null)
+        {
+            StopCoroutine(_pollCoroutine);
+            _pollCoroutine = null;
+        }
+
+        if (_currentRequest != null)
+        {
+            _currentRequest.Abort();
+            _currentRequest.Dispose();
+            _currentRequest = null;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        StopPollingConfig();
+    }
+
+    public void FetchAndApplyConfig(string videoFileName)
+    {
+        StopPollingConfig();
+
+        if (string.IsNullOrEmpty(videoFileName)) return;
+
+        _currentPollingVideoName = videoFileName;
+        _pollCoroutine = StartCoroutine(PollConfigCoroutine(videoFileName));
+    }
+
+    private IEnumerator PollConfigCoroutine(string videoFileName)
+    {
+        string requestUrl = playConfigApiUrl + UnityWebRequest.EscapeURL(videoFileName);
+        for (int attempt = 0; attempt < maxPollAttempts; attempt++)
+        {
+            if (_currentPollingVideoName != videoFileName) yield break;
+
+            _currentRequest = UnityWebRequest.Get(requestUrl);
+            _currentRequest.timeout = 5;
+
+            yield return _currentRequest.SendWebRequest();
+
+            if (_currentPollingVideoName != videoFileName || _currentRequest == null)
+            {
+                yield break;
+            }
+
+            if (_currentRequest.result == UnityWebRequest.Result.Success)
+            {
+                string json = _currentRequest.downloadHandler.text;
+                _currentRequest.Dispose();
+                _currentRequest = null;
+
+                ModeControl.VideoConfig cfg = JsonUtility.FromJson<ModeControl.VideoConfig>(json);
+                if (cfg != null)
+                {
+                    if (cfg.status == "ready")
+                    {
+                        modeControl.SetVideoConfig(cfg);
+                        Debug.Log($"[AutoConfig] 已自动应用视频配置: {videoFileName}");
+                        _currentPollingVideoName = null;
+                        _pollCoroutine = null;
+                        yield break;
+                    }
+                    else if (cfg.status == "error")
+                    {
+                        Debug.LogWarning($"[AutoConfig] 服务端分析该视频失败，停止轮询: {videoFileName}");
+                        _currentPollingVideoName = null;
+                        _pollCoroutine = null;
+                        yield break;
+                    }
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"[AutoConfig] 请求配置接口失败 ({_currentRequest.error})，稍后重试...");
+                _currentRequest.Dispose();
+                _currentRequest = null;
+            }
+
+            yield return new WaitForSeconds(pollIntervalSeconds);
+        }
+
+        if (_currentPollingVideoName == videoFileName)
+        {
+            Debug.LogWarning($"[AutoConfig] 轮询超时，未获取到 {videoFileName} 的就绪配置。");
+            _currentPollingVideoName = null;
+            _pollCoroutine = null;
+        }
     }
 }

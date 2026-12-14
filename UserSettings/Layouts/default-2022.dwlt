@@ -19,7 +19,7 @@ MonoBehaviour:
     width: 1920
     height: 1007
   m_ShowMode: 4
-  m_Title: Project
+  m_Title: Hierarchy
   m_RootView: {fileID: 2}
   m_MinSize: {x: 875, y: 300}
   m_MaxSize: {x: 10000, y: 10000}
@@ -100,7 +100,7 @@ MonoBehaviour:
   m_MinSize: {x: 400, y: 100}
   m_MaxSize: {x: 32384, y: 16192}
   vertical: 0
-  controlID: 110
+  controlID: 106
   draggingID: 0
 --- !u!114 &5
 MonoBehaviour:
@@ -168,8 +168,8 @@ MonoBehaviour:
     y: 0
     width: 267
     height: 957
-  m_MinSize: {x: 200, y: 200}
-  m_MaxSize: {x: 4000, y: 4000}
+  m_MinSize: {x: 202, y: 221}
+  m_MaxSize: {x: 4002, y: 4021}
   m_ActualView: {fileID: 12}
   m_Panes:
   - {fileID: 12}
@@ -272,8 +272,8 @@ MonoBehaviour:
     y: 491
     width: 1159
     height: 466
-  m_MinSize: {x: 201, y: 221}
-  m_MaxSize: {x: 4001, y: 4021}
+  m_MinSize: {x: 200, y: 200}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 15}
   m_Panes:
   - {fileID: 15}
@@ -319,7 +319,7 @@ MonoBehaviour:
       scrollPos: {x: 0, y: 0}
       m_SelectedIDs: 
       m_LastClickedID: 0
-      m_ExpandedIDs: 5825feffa425feffa827feff9c2effff725bffff627affff06b3ffff36fbffff7a4f0000984f0000ca4f0000dc4f0000fe4f00001a500000245000002e5000003850000050500000645000008a500000b2500000f4500000fe5000000c5100005251000042ac0300f4ae03008eaf0300
+      m_ExpandedIDs: 7a50ffffc850ffffd252ffff787cffff6e7dffff0c6c0000bc6e0000566f0000b86f0000
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -452,7 +452,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 0a410000
     m_LastClickedID: 16650
-    m_ExpandedIDs: 00000000aa520000ac520000ae520000b0520000
+    m_ExpandedIDs: 
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -480,7 +480,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 56dcffffffffffff0000000098510000aa520000ae520000b0520000d2520000e4520000e65200007e57000082570000
+    m_ExpandedIDs: ffffffff00000000fa40000092410000ca410000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1041,13 +1041,13 @@ MonoBehaviour:
     m_GridAxis: 1
     m_gridOpacity: 0.5
   m_Rotation:
-    m_Target: {x: -0.063266315, y: -0.0068896287, z: 0.0004377578, w: -0.99797755}
+    m_Target: {x: -0.043795913, y: 0.0020944995, z: -0.00009080271, w: -0.99904245}
     speed: 2
-    m_Value: {x: -0.06326602, y: -0.0068895957, z: 0.0004377557, w: -0.9979728}
+    m_Value: {x: -0.043795735, y: 0.0020944912, z: -0.000090802336, w: -0.9990384}
   m_Size:
-    m_Target: 0.77293175
+    m_Target: 0.83554924
     speed: 2
-    m_Value: 0.77293175
+    m_Value: 0.83554924
   m_Ortho:
     m_Target: 1
     speed: 2

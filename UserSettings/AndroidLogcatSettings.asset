@@ -3,7 +3,7 @@
     "m_SelectedProcess": {
         "deviceId": "6fadbfc",
         "name": "com.light.vrplayer",
-        "processId": 4849,
+        "processId": 4754,
         "exited": false
     },
     "m_SelectedPriority": 0,
@@ -90,6 +90,12 @@
             "deviceId": "6fadbfc",
             "name": "com.light.vrplayer",
             "processId": 4849,
+            "exited": false
+        },
+        {
+            "deviceId": "6fadbfc",
+            "name": "com.light.vrplayer",
+            "processId": 4754,
             "exited": false
         }
     ],

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using static UnityEngine.InputSystem.Controls.AxisControl;
@@ -23,6 +24,25 @@ public class ModeControl : MonoBehaviour
         FishEye_3D_TB    // 鱼眼 上下 3D
     }
 
+    [Serializable]
+    public class VideoConfig
+    {
+        public string status;
+        public float _IsFlatScreen;
+        public float _StereoMode;
+        public float _ViewAngle;
+        public float _ProjectionType;
+        public float _FisheyeFOV;
+        public float _StereoOffset;
+        public float _VerticalOffset;
+        public float _RollOffset;
+        public float _HDRFix;
+        public float _Sharpness;
+        public float _Brightness;
+        public float _Contrast;
+        public float _Saturation;
+        public float _ShadowBoost;
+    }
 
     [Header("屏幕模型与材质引用")]
     public GameObject screen2DObj;        // 拖入 Screen2D
@@ -75,8 +95,16 @@ public class ModeControl : MonoBehaviour
     public float maxZoom = 2.0f;
 
     [Tooltip("每增加 1.0 倍变焦时自动叠加的 3D 立体收敛补偿值（建议 0.010 ~ 0.015）")]
-    public float stereoCompensationFactor = 0.01f;
-    public MaterialFloatStepper stereoCompensation;
+    public float stereoCompensationFactor = 0.005f;
+    public MaterialFloatStepper stereoOffset;
+    public MaterialFloatStepper fovPanel;
+    public MaterialFloatStepper hdrFixPanel;
+    public MaterialFloatStepper casPanel;
+    public MaterialFloatStepper brightnessPanel;
+    public MaterialFloatStepper contrastPanel;
+    public MaterialFloatStepper saturationPanel;
+    public MaterialFloatStepper shadowBoostPanel;
+
     [Tooltip("球幕半径（米），用于自动限制最大安全前移/后退比例（±15%）")]
     public float sphereRadius = 50.0f;
 
@@ -383,9 +411,9 @@ public class ModeControl : MonoBehaviour
             {
                 screenMat180.SetFloat("_Zoom", _currentZoom);
                 float autoCompensation = (_currentZoom - 1.0f) * stereoCompensationFactor;
-                if (stereoCompensation != null)
+                if (stereoOffset != null)
                 {
-                    stereoCompensation.SetValue(autoCompensation);
+                    stereoOffset.SetValue(autoCompensation);
                 }
             }
             if (distanceText != null)
@@ -399,5 +427,27 @@ public class ModeControl : MonoBehaviour
         float forceMonoVal = isOn ? 1.0f : 0.0f;
         if (screenMat2D != null) screenMat2D.SetFloat("_ForceMono", forceMonoVal);
         if (screenMat180 != null) screenMat180.SetFloat("_ForceMono", forceMonoVal);
+    }
+
+    public void SetVideoConfig(VideoConfig cfg)
+    {
+        if (cfg == null || screenMat180 == null) return;
+
+        screenMat180.SetFloat("_IsFlatScreen", cfg._IsFlatScreen);
+        screenMat180.SetFloat("_StereoMode", cfg._StereoMode);
+        screenMat180.SetFloat("_ViewAngle", cfg._ViewAngle);
+        screenMat180.SetFloat("_ProjectionType", cfg._ProjectionType);
+
+        fovPanel.SetValue(cfg._FisheyeFOV);
+        stereoOffset.SetValue(cfg._StereoOffset);
+        screenMat180.SetFloat("_VerticalOffset", cfg._VerticalOffset);
+        screenMat180.SetFloat("_RollOffset", cfg._RollOffset);
+
+        hdrFixPanel.SetValue(cfg._HDRFix);
+        casPanel.SetValue(cfg._Sharpness);
+        brightnessPanel.SetValue(cfg._Brightness);
+        contrastPanel.SetValue(cfg._Contrast);
+        saturationPanel.SetValue(cfg._Saturation);
+        shadowBoostPanel.SetValue(cfg._ShadowBoost);
     }
 }

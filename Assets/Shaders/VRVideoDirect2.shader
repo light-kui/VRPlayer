@@ -18,6 +18,8 @@ Shader "Custom/VRVideoDirect2"
         [Header(3D Stereo Tuning)]
         [Toggle] _SwapEyes ("Swap Left / Right Eyes", Float) = 0
         _StereoOffset ("Stereo Convergence / IPD Offset", Range(-0.05, 0.05)) = 0.0
+        _VerticalOffset ("Vertical Eye Alignment Offset", Range(-0.05, 0.05)) = 0.0
+        _RollOffset ("Binocular Roll Alignment (Degrees)", Range(-5.0, 5.0)) = 0.0
 
         [Header(Image Enhancement)]
         _Sharpness ("CAS Edge Sharpness", Range(0.0, 1.0)) = 0.0
@@ -73,6 +75,8 @@ Shader "Custom/VRVideoDirect2"
             // 3D 与画质增强参数
             float _SwapEyes;
             float _StereoOffset;
+            float _VerticalOffset;
+            float _RollOffset;
             float _Sharpness;
             float _HDRFix;
             float _ShadowBoost;
@@ -293,27 +297,48 @@ Shader "Custom/VRVideoDirect2"
                         return fixed4(0, 0, 0, 1);
                 }
 
-                // 3. 3D 立体控制（支持强制单眼、左右眼互换、水平视差/出屏收敛调节）
+                // 3. 3D 立体控制（支持强制单眼、左右眼互换、双目旋转倾角、垂直高低眼对齐、水平收敛调节）
                 int eyeIndex = (_ForceMono > 0.5) ? 0 : unity_StereoEyeIndex;
                 if (_SwapEyes > 0.5 && _ForceMono < 0.5)
                 {
                     eyeIndex = 1 - eyeIndex;
                 }
-                if (_StereoMode > 0.5 && abs(_StereoOffset) > 1e-5)
+                if (_StereoMode > 0.5)
                 {
-                    // 正值向内收敛（出屏感增强），负值向外推远（减轻近景重影）
                     float eyeSign = (eyeIndex == 0) ? 1.0 : -1.0;
-                    uv.x += eyeSign * _StereoOffset;
-                    // 2D 巨幕或非 360 环绕模式下，超出画面边界直接裁黑，避免边缘 1 像素拉伸
-                    if (_IsFlatScreen > 0.5 || _ViewAngle < 0.5)
+
+                    // 3.1 双目相对旋转倾角校准 (_RollOffset，单位：度)
+                    if (abs(_RollOffset) > 1e-4)
                     {
-                        if (uv.x < 0.0 || uv.x > 1.0) return fixed4(0, 0, 0, 1);
+                        float rad = radians(eyeSign * 0.5 * _RollOffset);
+                        float s = sin(rad);
+                        float c = cos(rad);
+                        float aspect = max(eyeTexSize.x / max(eyeTexSize.y, 1.0), 0.1);
+                        float2 rel = uv - 0.5;
+                        rel.x *= aspect;
+                        rel = float2(rel.x * c - rel.y * s, rel.x * s + rel.y * c);
+                        rel.x /= aspect;
+                        uv = rel + 0.5;
                     }
-                    else
+
+                    // 3.2 水平视差收敛与垂直高低眼对齐
+                    uv.x += eyeSign * _StereoOffset;
+                    uv.y += eyeSign * 0.5 * _VerticalOffset;
+
+                    if (abs(_RollOffset) > 1e-4 || abs(_StereoOffset) > 1e-5 || abs(_VerticalOffset) > 1e-5)
                     {
-                        uv.x = frac(uv.x); // 360 全景无缝循环
+                        if (uv.y < 0.0 || uv.y > 1.0) return fixed4(0, 0, 0, 1);
+                        if (_IsFlatScreen > 0.5 || _ViewAngle < 0.5)
+                        {
+                            if (uv.x < 0.0 || uv.x > 1.0) return fixed4(0, 0, 0, 1);
+                        }
+                        else
+                        {
+                            uv.x = frac(uv.x);
+                        }
                     }
                 }
+
                 // 4. 分屏映射并计算单眼安全采样边界
                 float2 minBound = float2(0.0, 0.0);
                 float2 maxBound = float2(1.0, 1.0);
@@ -420,6 +445,8 @@ Shader "Custom/VRVideoDirect2"
             // 3D 与画质增强参数
             uniform float _SwapEyes;
             uniform float _StereoOffset;
+            uniform float _VerticalOffset;
+            uniform float _RollOffset;
             uniform float _Sharpness;
             uniform float _HDRFix;
             uniform float _ShadowBoost;
@@ -645,7 +672,8 @@ Shader "Custom/VRVideoDirect2"
                         return;
                     }
                 }
-                // 3. 3D 立体控制（支持强制单眼、左右眼互换、水平视差/出屏收敛调节）
+
+                // 3. 3D 立体控制（支持强制单眼、左右眼互换、双目旋转倾角、垂直高低眼对齐、水平收敛调节）
                 #if defined(STEREO_MULTIVIEW_ON) || defined(STEREO_INSTANCING_ON)
                 int rawEye = v_eyeIndex;
                 #else
@@ -656,22 +684,48 @@ Shader "Custom/VRVideoDirect2"
                 {
                     eyeIndex = 1 - eyeIndex;
                 }
-                if (_StereoMode > 0.5 && abs(_StereoOffset) > 1e-5)
+                if (_StereoMode > 0.5)
                 {
                     float eyeSign = (eyeIndex == 0) ? 1.0 : -1.0;
-                    uv.x += eyeSign * _StereoOffset;
-                    if (_IsFlatScreen > 0.5 || _ViewAngle < 0.5)
+
+                    // 3.1 双目相对旋转倾角校准 (_RollOffset，单位：度)
+                    if (abs(_RollOffset) > 1e-4)
                     {
-                        if (uv.x < 0.0 || uv.x > 1.0) {
+                        float rad = radians(eyeSign * 0.5 * _RollOffset);
+                        float s = sin(rad);
+                        float c = cos(rad);
+                        float aspect = max(eyeTexSize.x / max(eyeTexSize.y, 1.0), 0.1);
+                        vec2 rel = uv - 0.5;
+                        rel.x *= aspect;
+                        rel = vec2(rel.x * c - rel.y * s, rel.x * s + rel.y * c);
+                        rel.x /= aspect;
+                        uv = rel + 0.5;
+                    }
+
+                    // 3.2 水平视差收敛与垂直高低眼对齐
+                    uv.x += eyeSign * _StereoOffset;
+                    uv.y += eyeSign * 0.5 * _VerticalOffset;
+
+                    if (abs(_RollOffset) > 1e-4 || abs(_StereoOffset) > 1e-5 || abs(_VerticalOffset) > 1e-5)
+                    {
+                        if (uv.y < 0.0 || uv.y > 1.0) {
                             gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
                             return;
                         }
-                    }
-                    else
-                    {
-                        uv.x = fract(uv.x);
+                        if (_IsFlatScreen > 0.5 || _ViewAngle < 0.5)
+                        {
+                            if (uv.x < 0.0 || uv.x > 1.0) {
+                                gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+                                return;
+                            }
+                        }
+                        else
+                        {
+                            uv.x = fract(uv.x);
+                        }
                     }
                 }
+
                 // 4. 分屏映射并计算单眼安全采样边界
                 vec2 minBound = vec2(0.0, 0.0);
                 vec2 maxBound = vec2(1.0, 1.0);
