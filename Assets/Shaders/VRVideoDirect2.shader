@@ -272,12 +272,16 @@ Shader "Custom/VRVideoDirect2"
                         float lon = atan2(dir.x, dir.z);
                         float lat = asin(clamp(dir.y, -1.0, 1.0));
                         if (_ViewAngle < 0.5) {
-                            if (dir.z < 0.0) return fixed4(0, 0, 0, 1);
-                            uv.x = lon / PI + 0.5;
+                            float halfFovRad = radians(clamp(_FisheyeFOV, 140.0, 230.0)) * 0.5;
+                            if (abs(lon) > halfFovRad) {
+                                return fixed4(0, 0, 0, 1);
+                            }
+                            uv.x = lon / (2.0 * halfFovRad) + 0.5;
+                            uv.y = lat / PI + 0.5;
                         } else {
                             uv.x = lon / (2.0 * PI) + 0.5;
+                            uv.y = lat / PI + 0.5;
                         }
-                        uv.y = lat / PI + 0.5;
                     }
                 }
                 else
@@ -618,15 +622,17 @@ Shader "Custom/VRVideoDirect2"
                         float lon = atan(dir.x, dir.z);
                         float lat = asin(clamp(dir.y, -1.0, 1.0));
                         if (_ViewAngle < 0.5) {
-                            if (dir.z < 0.0) {
+                            float halfFovRad = radians(clamp(_FisheyeFOV, 140.0, 230.0)) * 0.5;
+                            if (abs(lon) > halfFovRad) {
                                 gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
                                 return;
                             }
-                            uv.x = lon / PI + 0.5;
+                            uv.x = lon / (2.0 * halfFovRad) + 0.5;
+                            uv.y = lat / PI + 0.5;
                         } else {
                             uv.x = lon / (2.0 * PI) + 0.5;
+                            uv.y = lat / PI + 0.5;
                         }
-                        uv.y = lat / PI + 0.5;
                     }
                 }
                 else
