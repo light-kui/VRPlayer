@@ -63,8 +63,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\Shaders\VRVideoDirect.shader" />
-    <None Include="Assets\Shaders\VRVideoDirect2.shader" />
-    <None Include="Assets\Shaders\VR180VideoShader.shader" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">
