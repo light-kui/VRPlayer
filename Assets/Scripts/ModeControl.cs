@@ -97,6 +97,8 @@ public class ModeControl : MonoBehaviour
     [Tooltip("每增加 1.0 倍变焦时自动叠加的 3D 立体收敛补偿值（建议 0.010 ~ 0.015）")]
     public float stereoCompensationFactor = 0.005f;
     public MaterialFloatStepper stereoOffset;
+    public MaterialFloatStepper verticalOffset;
+    public MaterialFloatStepper rollOffset;
     public MaterialFloatStepper fovPanel;
     public MaterialFloatStepper hdrFixPanel;
     public MaterialFloatStepper casPanel;
@@ -286,17 +288,17 @@ public class ModeControl : MonoBehaviour
                         screenMat180.SetFloat("_StereoMode", 2f);
                         break;
                     case PlayMode.FishEye_2D:
-                        screenMat180.SetFloat("_ProjectionType", 0f);
+                        screenMat180.SetFloat("_ProjectionType", 3f);
                         screenMat180.SetFloat("_ViewAngle", 0f);
                         screenMat180.SetFloat("_StereoMode", 0f);
                         break;
                     case PlayMode.FishEye_3D_LR:
-                        screenMat180.SetFloat("_ProjectionType", 0f);
+                        screenMat180.SetFloat("_ProjectionType", 3f);
                         screenMat180.SetFloat("_ViewAngle", 0f);
                         screenMat180.SetFloat("_StereoMode", 1f);
                         break;
                     case PlayMode.FishEye_3D_TB:
-                        screenMat180.SetFloat("_ProjectionType", 0f);
+                        screenMat180.SetFloat("_ProjectionType", 3f);
                         screenMat180.SetFloat("_ViewAngle", 0f);
                         screenMat180.SetFloat("_StereoMode", 2f);
                         break;
@@ -433,21 +435,116 @@ public class ModeControl : MonoBehaviour
     {
         if (cfg == null || screenMat180 == null) return;
 
-        screenMat180.SetFloat("_IsFlatScreen", cfg._IsFlatScreen);
-        screenMat180.SetFloat("_StereoMode", cfg._StereoMode);
-        screenMat180.SetFloat("_ViewAngle", cfg._ViewAngle);
-        screenMat180.SetFloat("_ProjectionType", cfg._ProjectionType);
+        PlayMode mode = GetPlayModeByVideoConfig(cfg);
+        SetPlayMode(mode);
 
         fovPanel.SetValue(cfg._FisheyeFOV);
         stereoOffset.SetValue(cfg._StereoOffset);
-        screenMat180.SetFloat("_VerticalOffset", cfg._VerticalOffset);
-        screenMat180.SetFloat("_RollOffset", cfg._RollOffset);
-
+        verticalOffset.SetValue(cfg._VerticalOffset);
+        rollOffset.SetValue(cfg._RollOffset);
         hdrFixPanel.SetValue(cfg._HDRFix);
         casPanel.SetValue(cfg._Sharpness);
         brightnessPanel.SetValue(cfg._Brightness);
         contrastPanel.SetValue(cfg._Contrast);
         saturationPanel.SetValue(cfg._Saturation);
         shadowBoostPanel.SetValue(cfg._ShadowBoost);
+    }
+
+    public PlayMode GetPlayModeByVideoConfig(VideoConfig cfg)
+    {
+        if (cfg._IsFlatScreen > 0.5)
+        {
+            if (cfg._StereoMode > 1.5)
+            {
+                return PlayMode.Flat_3D_TB;
+            }
+            else if (cfg._StereoMode > 0.5)
+            {
+                return PlayMode.Flat_3D_LR;
+            }
+            else
+            {
+                return PlayMode.Flat_2D;
+            }
+        }
+
+        if (cfg._StereoMode > 1.5)
+        {
+            if (cfg._ProjectionType > 2.5)
+            {
+                return PlayMode.FishEye_3D_TB;
+            }
+            else if (cfg._ProjectionType > 1.5)
+            {
+                return PlayMode.VR360_EAC_3D_TB;
+            }
+            else if (cfg._ProjectionType > 0.5)
+            {
+                return PlayMode.VR360_EAC_3D_TB; // 出错了
+            }
+            else
+            {
+                if (cfg._ViewAngle > 0.5)
+                {
+                    return PlayMode.VR360_3D_TB;
+                }
+                else
+                {
+                    return PlayMode.VR180_3D_TB;
+                }
+            }
+        }
+        else if (cfg._StereoMode > 0.5)
+        {
+            if (cfg._ProjectionType > 2.5)
+            {
+                return PlayMode.FishEye_3D_LR;
+            }
+            else if (cfg._ProjectionType > 1.5)
+            {
+                return PlayMode.VR360_EAC_3D_LR;
+            }
+            else if (cfg._ProjectionType > 0.5)
+            {
+                return PlayMode.VR360_EAC_3D_LR; // 出错了
+            }
+            else
+            {
+                if (cfg._ViewAngle > 0.5)
+                {
+                    return PlayMode.VR360_3D_LR;
+                }
+                else
+                {
+                    return PlayMode.VR180_3D_LR;
+                }
+            }
+        }
+        else
+        {
+            if (cfg._ProjectionType > 2.5)
+            {
+                return PlayMode.FishEye_2D;
+            }
+            else if (cfg._ProjectionType > 1.5)
+            {
+                return PlayMode.VR360_EAC_2D; // 出错了
+            }
+            else if (cfg._ProjectionType > 0.5)
+            {
+                return PlayMode.VR360_EAC_2D;
+            }
+            else
+            {
+                if (cfg._ViewAngle > 0.5)
+                {
+                    return PlayMode.VR360_2D;
+                }
+                else
+                {
+                    return PlayMode.VR180_2D;
+                }
+            }
+        }
     }
 }

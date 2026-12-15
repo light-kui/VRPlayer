@@ -191,13 +191,13 @@ def measure_optical_flow_stereo(dis_flow, gray_l: np.ndarray, gray_r: np.ndarray
 
 
 def evaluate_visual_features(left_img: np.ndarray, gray_l: np.ndarray, eye_w: int, eye_h: int) -> dict:
-    """单帧亮度、暗部占比、饱和度及鱼眼圆弧黑边评分（兼容全圆鱼眼与上下裁切鱼眼）"""
+    """单帧亮度、暗部占比、饱和度及鱼眼圆弧黑边评分"""
     hsv_l = cv2.cvtColor(left_img, cv2.COLOR_BGR2HSV)
     yy, xx = np.ogrid[:eye_h, :eye_w]
     dist = np.sqrt(((xx - eye_w * 0.5) / (eye_w * 0.5)) ** 2 + ((yy - eye_h * 0.5) / (eye_h * 0.5)) ** 2)
 
-    # 检测四角超外围圆弧区 (dist > 1.15)，兼容上下顶边但左右带弧形黑边的裁切鱼眼
-    corner_arc = gray_l[dist > 1.15]
+    # 检测四角超外围圆弧区
+    corner_arc = gray_l[dist > 1]
     inner_ring = gray_l[(dist > 0.65) & (dist < 0.85)]
 
     fisheye_score = 0.0

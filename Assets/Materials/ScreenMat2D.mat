@@ -83,6 +83,7 @@ Material:
     - _OcclusionStrength: 1
     - _Parallax: 0.02
     - _ProjectionType: 0
+    - _RollOffset: 0
     - _Saturation: 1
     - _ShadowBoost: 0
     - _Sharpness: 0
@@ -93,6 +94,7 @@ Material:
     - _StereoOffset: 0
     - _SwapEyes: 0
     - _UVSec: 0
+    - _VerticalOffset: 0
     - _ViewAngle: 0
     - _ZWrite: 1
     - _Zoom: 1
