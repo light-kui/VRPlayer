@@ -655,7 +655,7 @@ Shader "Custom/VRVideoDirect2"
                                 return;
                             }
                             uv.x = lon / (2.0 * halfFovRad) + 0.5;
-                            uv.y = lat / PI + 0.5;
+                            uv.y = lat / (2.0 * halfFovRad) + 0.5;
                         } else {
                             uv.x = lon / (2.0 * PI) + 0.5;
                             uv.y = lat / PI + 0.5;
